@@ -12,7 +12,7 @@ function simulate() {
 
     let html = "<table><tr><th>Page</th>";
     for (let i = 0; i < frameCount; i++) {
-        html += `<th>Frame ${i+1}</th>`;
+        html += `<th>Frame ${i + 1}</th>`;
     }
     html += "<th>Status</th></tr>";
 
@@ -85,9 +85,18 @@ function simulate() {
         }
 
         html += `<tr><td>${page}</td>`;
-        frames.forEach(f => {
-            html += `<td>${f !== null ? f : "-"}</td>`;
+        frames.forEach((f, i) => {
+            if (algo === "SC") {
+                html += `
+        <td class="frame-cell">
+            ${f !== null ? f : "-"}
+            <span class="ref-bit">R=${refBits[i]}</span>
+        </td>`;
+            } else {
+                html += `<td>${f !== null ? f : "-"}</td>`;
+            }
         });
+
         html += `<td class="${status === 'Hit' ? 'hit' : 'miss'}">${status}</td></tr>`;
     });
 

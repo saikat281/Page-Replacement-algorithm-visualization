@@ -1,233 +1,36 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<title>Page Replacement Algorithm Visualization</title>
-<link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <title>Page Replacement Algorithm Visualization</title>
+    <link rel="stylesheet" href="style.css">
 
-<style>
-body {
-    font-family: Arial, sans-serif;
-    background: rgba(233, 143, 41, 0.1);
-    padding: 20px;
-}
-
-.container {
-    max-width: 1000px;
-    margin: auto;
-    background: rgba(255, 178, 90, 0.1);
-    padding: 20px;
-    border-radius: 8px;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-}
-
-h1 {
-    text-align: center;
-    margin-bottom: 20px;
-
-}
-
-.controls {
-    display: grid;
-    grid-template-columns: 2fr 1fr 1fr;
-    gap: 10px;
-    margin-bottom: 15px;
-    
-}
-.controls input{
-    border-radius: 5px;
-}
-
-input, select, button {
-    padding: 10px;
-    font-size: 15px;
-    background-color: #e7dacc;
-}
-
-button {
-    grid-column: span 3;
-    background: #FF900E;
-    color: white;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    border-radius: 10px;
-}
-
-button:hover {
-    background: #faab50;
-}
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 20px;
-}
-
-th, td {
-    border: 1px solid #ccc;
-    padding: 8px;
-    text-align: center;
-}
-
-th {
-    background: #f2f2f2;
-}
-
-.hit {
-    color: white;
-    font-weight: bold;
-    background-color: rgb(3, 163, 3);
-}
-
-.miss {
-    color: black;
-    font-weight: bold;
-    background-color: rgb(241, 49, 49);
-}
-
-.summary {
-    margin-top: 20px;
-    font-size: 18px;
-    text-align: center;
-    border: 1px solid red;
-}
-
-</style>
 </head>
 
 <body>
 
-<div class="container">
-    <h1>Page Replacement Algorithm Visualizer</h1>
+    <div class="container">
+        <h1>Page Replacement Algorithm Visualizer</h1>
 
-    <div class="controls">
-        <input id="reference" placeholder="Reference String (e.g. 7 0 1 2 0 3 0 4)">
-        <input id="frames" type="number" placeholder="Frames">
-        <select id="algorithm">
-            <option value="FIFO">FIFO</option>
-            <option value="LRU">LRU</option>
-            <option value="OPT">Optimal</option>
-            <option value="SC">Second Chance</option>
-        </select>
-        <button onclick="simulate()">Simulate</button>
+        <div class="controls">
+            <input id="reference" placeholder="Reference String (e.g. 7 0 1 2 0 3 0 4)">
+            <input id="frames" type="number" placeholder="Frames">
+            <select id="algorithm">
+                <option value="FIFO">FIFO</option>
+                <option value="LRU">LRU</option>
+                <option value="OPT">Optimal</option>
+                <option value="SC">Second Chance</option>
+            </select>
+            <button onclick="simulate()">Simulate</button>
+        </div>
+
+        <div id="output"></div>
+        <div id="summary" class="summary"></div>
+
+
     </div>
-
-    <div id="output"></div>
-    <div id="summary" class="summary"></div>
-
     <script src="script.js"></script>
-</div>
-
-<script>
-function simulate() {
-    const ref = document.getElementById("reference").value.split(" ").map(Number);
-    const frameCount = parseInt(document.getElementById("frames").value);
-    const algo = document.getElementById("algorithm").value;
-
-    let frames = Array(frameCount).fill(null);
-    let refBits = Array(frameCount).fill(0); // for second chance
-    let fifoPointer = 0;
-
-    let hits = 0;
-    let misses = 0;
-
-    let html = "<table><tr><th>Page</th>";
-    for (let i = 0; i < frameCount; i++) {
-        html += `<th>Frame ${i+1}</th>`;
-    }
-    html += "<th>Status</th></tr>";
-
-    ref.forEach((page, index) => {
-        let status = "Hit";
-
-        if (frames.includes(page)) {
-            hits++;
-            if (algo === "SC") {
-                refBits[frames.indexOf(page)] = 1;
-            }
-        } else {
-            misses++;
-            status = "Miss";
-
-            if (algo === "FIFO") {
-                frames[fifoPointer] = page;
-                fifoPointer = (fifoPointer + 1) % frameCount;
-            }
-
-            else if (algo === "LRU") {
-                let lruIndex = 0;
-                let min = Infinity;
-
-                frames.forEach((f, i) => {
-                    let lastUsed = ref.slice(0, index).lastIndexOf(f);
-                    if (lastUsed < min) {
-                        min = lastUsed;
-                        lruIndex = i;
-                    }
-                });
-                frames[lruIndex] = page;
-            }
-
-            else if (algo === "OPT") {
-                let farthest = -1;
-                let replaceIndex = 0;
-
-                frames.forEach((f, i) => {
-                    let nextUse = ref.slice(index + 1).indexOf(f);
-                    if (nextUse === -1) {
-                        replaceIndex = i;
-                        farthest = Infinity;
-                    } else if (nextUse > farthest) {
-                        farthest = nextUse;
-                        replaceIndex = i;
-                    }
-                });
-                frames[replaceIndex] = page;
-            }
-
-            else if (algo === "SC") {
-                while (true) {
-                    if (frames[fifoPointer] === null) {
-                        frames[fifoPointer] = page;
-                        refBits[fifoPointer] = 0;
-                        fifoPointer = (fifoPointer + 1) % frameCount;
-                        break;
-                    }
-                    if (refBits[fifoPointer] === 0) {
-                        frames[fifoPointer] = page;
-                        refBits[fifoPointer] = 0;
-                        fifoPointer = (fifoPointer + 1) % frameCount;
-                        break;
-                    }
-                    refBits[fifoPointer] = 0;
-                    fifoPointer = (fifoPointer + 1) % frameCount;
-                }
-            }
-        }
-
-        html += `<tr><td>${page}</td>`;
-        frames.forEach(f => {
-            html += `<td>${f !== null ? f : "-"}</td>`;
-        });
-        html += `<td class="${status === 'Hit' ? 'hit' : 'miss'}">${status}</td></tr>`;
-    });
-
-    html += "</table>";
-
-    const total = hits + misses;
-    const hitRatio = (hits / total).toFixed(2);
-    const missRatio = (misses / total).toFixed(2);
-
-    document.getElementById("output").innerHTML = html;
-    document.getElementById("summary").innerHTML = `
-        Total Hits: ${hits} <br>
-        Total Misses: ${misses} <br>
-        Hit Ratio: ${hitRatio} <br>
-        Miss Ratio: ${missRatio}
-    `;
-}
-</script>
-
 </body>
+
 </html>

@@ -1,0 +1,98 @@
+@import url('https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&display=swap');
+
+body {
+    font-family: Arial, sans-serif;
+    background: rgba(233, 143, 41, 0.1);
+    padding: 20px;
+
+
+    font-family: "Lexend", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 400;
+    font-style: normal;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+    background: rgba(255, 178, 90, 0.1);
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 20px;
+
+}
+
+.controls {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 15px;
+
+}
+
+.controls input {
+    border-radius: 5px;
+}
+
+input,
+select,
+button {
+    padding: 10px;
+    font-size: 15px;
+    background-color: #e7dacc;
+}
+
+button {
+    grid-column: span 3;
+    background: #FF900E;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    border-radius: 10px;
+}
+
+button:hover {
+    background: #ec7f03;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th,
+td {
+    border: 1px solid #ccc;
+    padding: 8px;
+    text-align: center;
+}
+
+th {
+    background: #f2f2f2;
+}
+
+.hit {
+    color: white;
+    font-weight: bold;
+    background-color: rgb(3, 163, 3);
+}
+
+.miss {
+    color: black;
+    font-weight: bold;
+    background-color: rgb(241, 49, 49);
+}
+
+.summary {
+    margin-top: 20px;
+    font-size: 18px;
+    text-align: center;
+    border: 1px solid red;
+}
