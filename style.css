@@ -94,5 +94,8 @@ th {
     margin-top: 20px;
     font-size: 18px;
     text-align: center;
-    border: 1px solid red;
+    border: 1px solid #703d03;
+    background-color: rgb(247, 172, 33);
+    border-radius: 5px;
+    font-weight: bolder;
 }
